@@ -1,0 +1,15 @@
+@acgt-demo {
+  data  { }
+  code  {
+entry:
+  LOAD_IMM 7
+  LOAD_IMM 5
+  ADD
+  ; 12 → 判定：验证族断言（⊢ 前置 / ∀ 全称 / VERDICT）
+  JUMP done
+  LOAD_IMM 999
+done:
+  HALT
+  }
+  meta  { id: $acgt-demo-2026 }
+}

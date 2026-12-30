@@ -1,0 +1,11 @@
+{
+  "schema": "omega-corpus/v0.1",
+  "source": "nodea-acgt",
+  "contract": "acgt-demo",
+  "traceable": true,
+  "assertions": [
+    {"criterion_id": "demo-arithmetic", "status": "pass", "severity": "major", "evidence_id": "stable-demo-arithmetic", "reason": "LOAD_IMM 7 + LOAD_IMM 5 + ADD = 12（栈顶实测）"},
+    {"criterion_id": "demo-label-jump", "status": "pass", "severity": "major", "evidence_id": "stable-demo-label-jump", "reason": "JUMP done → 帧下标 5 符号跳转（两遍装配解析）"}
+  ],
+  "note": "样例由 run_source_omega(examples/demo.nir) 端到端产出；判定记录由 0x3E VERIFY 子码族语义生成（映射草案 v0.2 §7 字段对表）"
+}

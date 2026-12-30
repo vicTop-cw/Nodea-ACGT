@@ -1,0 +1,36 @@
+# moon-acceptance 验收契约：Nodea-ACGT 基础解释器完整落地
+# 路径说明：判定引擎 cwd 在 moon-acceptance 仓，ACGT 文件判据一律绝对路径；
+# 动态 moon test 断言由 sigma-plan verify_acgt.py A1 承载（cwd 正确性由其保证）。
+name: acgt-interpreter-baseline
+criteria:
+  - id: interpreter-core
+    desc: 解释器核心存在（栈机 + dispatch + omega 判定记录）
+    kind: file
+    severity: blocker
+    spec:
+      path: E:/IDEProjects/AI/Nodea-ACGT/src/interp.mbt
+      matches: "Machine::"
+
+  - id: verify-family-implemented
+    desc: 0x3E VERIFY 子码族执行器存在（omega 映射 + 判定五态）
+    kind: file
+    severity: blocker
+    spec:
+      path: E:/IDEProjects/AI/Nodea-ACGT/src/verify_opcodes.mbt
+      matches: "omega_status"
+
+  - id: omega-fields-aligned
+    desc: 判定记录对齐 omega-corpus/v0.1 三关键字段
+    kind: file
+    severity: major
+    spec:
+      path: E:/IDEProjects/AI/Nodea-ACGT/src/interp.mbt
+      matches: "criterion_id"
+
+  - id: syntax-spec-present
+    desc: NIR-A 文本语法规范存在（LLVM-IR 风格裁定）
+    kind: file
+    severity: major
+    spec:
+      path: E:/IDEProjects/AI/Nodea-ACGT/SYNTAX/SYNTAX.md
+      matches: "Nodea-IR"
