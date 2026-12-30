@@ -1,0 +1,14 @@
+# 影子池与运行产物（不入库）
+fist-mbt.db*
+*.db-shm
+*.db-wal
+nul
+1.txt
+target/
+.mooncakes/
+nodea_full_*.log
+__pycache__/
+*.pyc
+_build/
+backup/
+.codeartsdoer/

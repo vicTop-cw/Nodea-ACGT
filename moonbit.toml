@@ -1,0 +1,12 @@
+[package]
+name = "nodea-acgt"
+version = "0.1.0"
+edition = "moonbit"
+
+[dependencies]
+
+[dev-dependencies]
+test = "0.1"
+
+[dev-dependencies.test]
+version = "0.1"
