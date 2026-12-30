@@ -10,12 +10,13 @@ fn main {
     i = i + 1
   }
   if ua.length() == 0 {
-    println("用法: node cli.js run <file.nir> | omega <file.nir> <contract>")
+    println("用法: node cli.js run <file.nir> | omega <file.nir> <contract> | spec <db> <spec_id>")
     return
   }
   match ua[0] {
     "run" => cmd_run(ua)
     "omega" => cmd_omega(ua)
+    "spec" => cmd_spec(ua)
     _ => println("未知子命令: " + ua[0])
   }
 }
@@ -62,4 +63,27 @@ fn cmd_omega(ua : Array[String]) -> Unit {
     return
   }
   println(@src.run_source_omega(src, ua[2]))
+}
+
+/// node:sqlite 直读 specs 表（js FFI；process.getBuiltinModule 在 ESM 下可用，不依赖 require）
+extern "js" fn js_spec_content(db_path : String, spec_id : String) -> String =
+  "(db_path, spec_id) => { const { DatabaseSync } = process.getBuiltinModule('node:sqlite'); const db = new DatabaseSync(db_path); const row = db.prepare('SELECT content FROM specs WHERE id = ?').get(spec_id); db.close(); return row ? row.content : ''; }"
+
+/// spec 子命令：直读 fist-mbt specs 表语料 → consume_omega 反向链消费 → 回执输出
+fn cmd_spec(ua : Array[String]) -> Unit {
+  if ua.length() < 3 {
+    println("spec 需要 <db_path> <spec_id>")
+    return
+  }
+  let content = js_spec_content(ua[1], ua[2])
+  if content == "" {
+    println("语料不存在: " + ua[2] + " @ " + ua[1])
+    return
+  }
+  let m = @src.Machine::new()
+  let n = m.consume_omega(content)
+  println("spec " + ua[2] + " 消费 " + n.to_string() + " 条断言:")
+  for v in m.verdicts {
+    println("  判定 " + v.criterion_id + " → " + v.status + " (" + v.reason + ")")
+  }
 }
