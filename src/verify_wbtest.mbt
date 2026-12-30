@@ -38,3 +38,20 @@ test "预算计量：耗尽降级 $bounded" {
   assert_true(m.verdicts[0].status == "pass")
   assert_true(m.verdicts[1].status == "skip")
 }
+
+
+test "谓词筛选域：∀ 节点集 [0,n) + 谓词函数（裁定③）" {
+  let m = Machine::new()
+  // 节点集 [0,4)：偶数节点满足就绪谓词
+  m.forall_pred("oblig-8", 4, fn (i) { i % 2 == 0 }, "forall ready(even)")
+  // 节点 [1] 不满足 → 反例 witness@node 1
+  assert_true(m.verdicts[0].status == "fail")
+  assert_true(m.verdicts[0].reason.contains("witness@node 1"))
+}
+
+test "谓词筛选域：∃ witness 捕获" {
+  let m = Machine::new()
+  m.exists_pred("oblig-9", 6, fn (i) { i == 4 }, "exists cycle(w)")
+  assert_true(m.verdicts[0].status == "pass")
+  assert_true(m.verdicts[0].reason.contains("witness@node 4"))
+}

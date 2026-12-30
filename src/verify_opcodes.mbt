@@ -103,3 +103,34 @@ pub fn Machine::exists(
 pub fn Machine::budget_check(self : Machine, criterion_id : String, used : Int, budget : Int, reason : String) -> Unit {
   self.verify_verdict(if used <= budget { VerdictKind::Proved } else { VerdictKind::Bounded }, criterion_id, reason)
 }
+
+
+/// ∀ 谓词筛选域（裁定③：节点集 [0,n) + 谓词函数逐节点求值）
+pub fn Machine::forall_pred(
+  self : Machine,
+  criterion_id : String,
+  n : Int,
+  pred : (Int) -> Bool,
+  reason : String
+) -> Unit {
+  let domain = Array(capacity=n)
+  for i in 0..<n {
+    domain.push(pred(i))
+  }
+  self.forall(criterion_id, domain, reason)
+}
+
+/// ∃ 谓词筛选域（裁定③：节点集 [0,n) + 谓词函数逐节点求值）
+pub fn Machine::exists_pred(
+  self : Machine,
+  criterion_id : String,
+  n : Int,
+  pred : (Int) -> Bool,
+  reason : String
+) -> Unit {
+  let domain = Array(capacity=n)
+  for i in 0..<n {
+    domain.push(pred(i))
+  }
+  self.exists(criterion_id, domain, reason)
+}
