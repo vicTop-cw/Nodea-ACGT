@@ -74,3 +74,24 @@ test "demo.nir 端到端：装配 → 执行 → omega 语料" {
   assert_true(j.contains("omega-corpus/v0.1"))
   assert_true(j.contains("nodea-acgt"))
 }
+
+
+test "br.eq 双标签：相等走 then，不等走 else" {
+  let demo = "code {\nentry:\n  LOAD_IMM 7\n  LOAD_IMM 7\n  BR2 same, diff\nsame:\n  LOAD_IMM 111\n  HALT\ndiff:\n  LOAD_IMM 222\n  HALT\n}"
+  let frames = assemble(demo)
+  assert_true(frames.length() == 7)
+  // BR2 帧（下标 2）main 打包双目标：then=same(3), else=diff(5)
+  assert_true(frames[2].main == ((5UL << 31) | 3UL))
+  // 执行：7==7 → same 分支 → 栈顶 111
+  let m = Machine::new()
+  let mut pc = 0
+  while pc < frames.length() && !(m.halt) {
+    match m.step(frames[pc]) {
+      Continue => pc = pc + 1
+      JumpTo(t) => pc = if t >= 0 && t < frames.length() { t } else { pc + 1 }
+      ReturnTo => pc = pc + 1
+      Halted => ()
+    }
+  }
+  assert_true(m.stack.last() is Some(v) && v == 111)
+}

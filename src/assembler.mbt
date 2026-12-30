@@ -22,6 +22,7 @@ pub fn mnemonic_to_opcode(m : String) -> Int {
     ("BRANCH4", 53), ("CATCH", 54), ("DELETE", 55),
     ("JOIN", 56), ("WRITE", 57), ("FREE", 58), ("DIV", 59), ("THROW", 60),
     ("BREAK", 61), ("FUTURE_FAIL", 62), ("POP", 63),
+    ("BR2", 53), ("BR_EQ", 53),
     ("VERIFY", 62),  // 0x3E 验证扩展位（装配面 alias；执行面 VERIFY 子码族）
   ])
   match pairs.get(m) {
@@ -67,6 +68,14 @@ pub fn assemble_line(line : StringView, labels : Map[String, Int]) -> Frame? {
       mne == "JUMP_IF_POS" || mne == "CALL" || mne == "BRANCH4") &&
      labels.get(toks[toks.length() - 1].to_owned()) is Some(t) {
     main = t.to_uint64()
+  }
+  // 双标签分支（br.eq %then, %else）：main = (else 下标 << 31) | then 下标
+  if mne == "BR2" || mne == "BR_EQ" {
+    let then_name = toks[toks.length() - 2].to_owned().split(",").collect()[0].to_owned()
+    let else_name = toks[toks.length() - 1].to_owned().split(",").collect()[0].to_owned()
+    if labels.get(then_name) is Some(t1) && labels.get(else_name) is Some(t2) {
+      main = (t2.to_uint64() << 31) | t1.to_uint64()
+    }
   }
   Some(Frame::{ opcode: op, label: 0, main, extra_blocks: [] })
 }
