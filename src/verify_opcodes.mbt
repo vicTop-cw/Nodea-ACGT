@@ -134,3 +134,23 @@ pub fn Machine::exists_pred(
   }
   self.exists(criterion_id, domain, reason)
 }
+
+
+
+/// omega 语料消费（反向链）：fist-mbt specs 表回执 → 判定记录挂载
+/// 解析 omega-corpus/v0.1 断言行（criterion_id/status 逐行提取），返回消费断言数
+pub fn Machine::consume_omega(self : Machine, corpus : String) -> Int {
+  let mut count = 0
+  for line in corpus.split("\n") {
+    if line.has_prefix("    {") {
+      let segs = line.split("\", \"").collect()
+      if segs.length() >= 2 {
+        let id = segs[0].split("\": \"").collect()[1].to_owned()
+        let st = segs[1].split("\": \"").collect()[1].to_owned()
+        self.record(id, st, "omega 反向链消费")
+        count = count + 1
+      }
+    }
+  }
+  count
+}

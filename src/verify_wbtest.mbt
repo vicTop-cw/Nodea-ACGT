@@ -55,3 +55,15 @@ test "谓词筛选域：∃ witness 捕获" {
   assert_true(m.verdicts[0].status == "pass")
   assert_true(m.verdicts[0].reason.contains("witness@node 4"))
 }
+
+
+test "omega 反向链：specs 表语料 → consume_omega → 判定记录" {
+  let corpus = "OMEGA-AUTHOR: human_steward\n{\n  \"schema\": \"omega-corpus/v0.1\",\n  \"source\": \"nodea-acgt\",\n  \"contract\": \"acgt-demo\",\n  \"traceable\": true,\n  \"assertions\": [\n    {\"criterion_id\": \"demo-arithmetic\", \"status\": \"pass\", \"severity\": \"major\", \"evidence_id\": \"stable-demo-arithmetic\", \"reason\": \"LOAD_IMM 7 + LOAD_IMM 5 + ADD = 12（栈顶实测）\"},\n    {\"criterion_id\": \"demo-label-jump\", \"status\": \"pass\", \"severity\": \"major\", \"evidence_id\": \"stable-demo-label-jump\", \"reason\": \"JUMP done → 帧下标 5 符号跳转（两遍装配解析）\"}\n  ],\n  \"note\": \"样例由 run_source_omega(examples/demo.nir) 端到端产出；判定记录由 0x3E VERIFY 子码族语义生成（映射草案 v0.2 §7 字段对表）\"\n}\n\n"
+  let m = Machine::new()
+  let n = m.consume_omega(corpus)
+  // 语料两条断言逐字消费（OMEGA-AUTHOR 头与元字段跳过）
+  assert_true(n == 2)
+  assert_true(m.verdicts[0].criterion_id == "demo-arithmetic")
+  assert_true(m.verdicts[0].status == "pass")
+  assert_true(m.verdicts[1].criterion_id == "demo-label-jump")
+}
