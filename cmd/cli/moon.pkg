@@ -1,0 +1,9 @@
+import {
+  "nodea-atgc/src",
+  "moonbitlang/core/env",
+  "moonbitlang/x/fs",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "js"
